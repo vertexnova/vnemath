@@ -119,6 +119,18 @@ elseif(TARGET glm)
     target_link_libraries(vnemath PUBLIC glm)
 endif()
 
+# GLM is third-party: mark its headers as SYSTEM so consumers' warning flags do not report them.
+# Imported targets (find_package) are already treated this way.
+foreach(_vnemath_glm_target glm-header-only glm)
+    if(TARGET ${_vnemath_glm_target})
+        get_target_property(_vnemath_glm_includes ${_vnemath_glm_target} INTERFACE_INCLUDE_DIRECTORIES)
+        if(_vnemath_glm_includes)
+            set_property(TARGET ${_vnemath_glm_target}
+                APPEND PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_vnemath_glm_includes}")
+        endif()
+    endif()
+endforeach()
+
 # Enable experimental features in GLM
 target_compile_definitions(vnemath
     PUBLIC
