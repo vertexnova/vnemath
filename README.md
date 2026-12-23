@@ -444,10 +444,17 @@ target_link_libraries(your_target PRIVATE vne::math)
 
 ### With find_package
 
+Install vnemath, then configure your project with `-DCMAKE_PREFIX_PATH=<prefix>`:
+
 ```cmake
+list(APPEND CMAKE_MODULE_PATH "<prefix>/<libdir>/cmake/VneMath")
 find_package(VneMath REQUIRED)
 target_link_libraries(your_target PRIVATE vne::math)
 ```
+
+`<libdir>` is the library directory of the install (`CMAKE_INSTALL_LIBDIR`): usually `lib`, but `lib64` or `lib/<arch>` on some Linux systems.
+
+The GLM headers that vnemath uses are installed in the same prefix, under `include/glm`. If vnemath was built against a GLM already on your system, that one is used instead.
 
 ## Project Structure
 

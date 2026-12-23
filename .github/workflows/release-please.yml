@@ -295,6 +295,10 @@ jobs:
             echo "::error::No vnecommon headers under install/include/vertexnova/common."
             exit 1
           fi
+          if [[ ! -f "$INSTALL/include/glm/glm.hpp" ]]; then
+            echo "::error::Expected install/include/glm/glm.hpp missing (VneMath headers include GLM)."
+            exit 1
+          fi
           for f in LICENSE CHANGELOG.md; do
             if [[ ! -f "$INSTALL/$f" ]]; then
               echo "::error::Expected install/$f missing."
