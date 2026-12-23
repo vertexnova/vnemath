@@ -146,6 +146,19 @@ jobs:
         working-directory: build/shared/Release
         run: ctest --output-on-failure --timeout 300
 
+      # Build ci/package_consumer against a fresh install, with find_package(VneMath) only.
+      - name: Package consumer test (install + find_package)
+        run: |
+          PREFIX="$RUNNER_TEMP/vnemath-prefix"
+          CONSUMER="$RUNNER_TEMP/vnemath-consumer"
+          cmake --install build/shared/Release --config Release --prefix "$PREFIX"
+          cmake -S ci/package_consumer -B "$CONSUMER" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_PREFIX_PATH="$PREFIX"
+          cmake --build "$CONSUMER"
+          (cd "$CONSUMER" && ctest --output-on-failure)
+
   build-linux-clang:
     name: "Build+Test / Linux Clang (static)"
     needs: [detect-release, pre-checks-gate]
@@ -177,6 +190,19 @@ jobs:
       - name: Test
         working-directory: build/static/Release
         run: ctest --output-on-failure --timeout 300
+
+      # Build ci/package_consumer against a fresh install, with find_package(VneMath) only.
+      - name: Package consumer test (install + find_package)
+        run: |
+          PREFIX="$RUNNER_TEMP/vnemath-prefix"
+          CONSUMER="$RUNNER_TEMP/vnemath-consumer"
+          cmake --install build/static/Release --config Release --prefix "$PREFIX"
+          cmake -S ci/package_consumer -B "$CONSUMER" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_PREFIX_PATH="$PREFIX"
+          cmake --build "$CONSUMER"
+          (cd "$CONSUMER" && ctest --output-on-failure)
 
   coverage:
     name: "Build+Test / Coverage"

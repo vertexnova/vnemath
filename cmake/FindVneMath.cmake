@@ -37,11 +37,19 @@ find_package_handle_standard_args(VneMath
 )
 
 if(VneMath_FOUND AND NOT TARGET vne::math)
-    add_library(vne::math STATIC IMPORTED)
+    # UNKNOWN: the installed library may be static or shared; CMake checks the file.
+    add_library(vne::math UNKNOWN IMPORTED)
     set_target_properties(vne::math PROPERTIES
         IMPORTED_LOCATION "${VneMath_LIBRARY}"
         INTERFACE_INCLUDE_DIRECTORIES "${VneMath_INCLUDE_DIR}"
+        # Same definitions as the vnemath target: its headers need them.
+        INTERFACE_COMPILE_DEFINITIONS "GLM_ENABLE_EXPERIMENTAL;GLM_FORCE_DEPTH_ZERO_TO_ONE"
     )
+    # GLM headers are installed with vnemath, unless vnemath was built against a system GLM.
+    if(NOT EXISTS "${VneMath_INCLUDE_DIR}/glm/glm.hpp")
+        find_package(glm REQUIRED)
+        set_target_properties(vne::math PROPERTIES INTERFACE_LINK_LIBRARIES glm::glm)
+    endif()
 endif()
 
 mark_as_advanced(VneMath_INCLUDE_DIR VneMath_LIBRARY)

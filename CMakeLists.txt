@@ -194,6 +194,11 @@ option(VNE_MATH_SKIP_INSTALL
     "Skip VneMath install() when this project is used as a subproject; parent handles install."
     OFF)
 
+# For a parent that links vnemath into its own library: no vnemath library or find module, but the public headers.
+option(VNE_MATH_INSTALL_HEADERS
+    "Install the public headers (vnemath, vnecommon, GLM) even when VNE_MATH_SKIP_INSTALL is ON"
+    OFF)
+
 # Apply CI or DEV preset (CI takes precedence; DEV is ignored when CI is active)
 if(VNE_MATH_CI)
     set(BUILD_TESTS ON CACHE BOOL "Build the test suite" FORCE)
@@ -317,10 +322,14 @@ include_directories("${CMAKE_BINARY_DIR}")
 #==============================================================================
 set(VNE_DEPS_EXTERNAL_DIR ${VNE_DEPS_DIR}/external)
 
+# _VNE_MATH_GLM_ROOT is the GLM source tree whose headers are installed with vnemath; empty for a system GLM,
+# which FindVneMath.cmake looks up with find_package(glm) instead.
+set(_VNE_MATH_GLM_ROOT "")
 function(_vnemath_configure_glm_dep)
     if(EXISTS "${VNE_DEPS_EXTERNAL_DIR}/glm/CMakeLists.txt")
         message(STATUS "Using GLM from deps/external/glm (v1.0.1)")
         add_subdirectory(${VNE_DEPS_EXTERNAL_DIR}/glm ${CMAKE_BINARY_DIR}/deps/external/glm)
+        set(_VNE_MATH_GLM_ROOT "${VNE_DEPS_EXTERNAL_DIR}/glm" PARENT_SCOPE)
     else()
         find_package(glm QUIET)
         if(NOT glm_FOUND)
@@ -332,6 +341,7 @@ function(_vnemath_configure_glm_dep)
                 GIT_TAG 1.0.1
             )
             FetchContent_MakeAvailable(glm)
+            set(_VNE_MATH_GLM_ROOT "${glm_SOURCE_DIR}" PARENT_SCOPE)
         else()
             message(STATUS "Using system GLM")
         endif()
@@ -421,22 +431,11 @@ function(_vnemath_apply_ios_install_prefix_if_owned_install)
     endif()
 endfunction()
 
-if(NOT VNE_MATH_SKIP_INSTALL)
+if(NOT VNE_MATH_SKIP_INSTALL OR VNE_MATH_INSTALL_HEADERS)
     include(GNUInstallDirs)
     if(NOT CMAKE_INSTALL_INCLUDEDIR)
         set(CMAKE_INSTALL_INCLUDEDIR "include")
     endif()
-
-    _vnemath_apply_ios_install_prefix_if_owned_install()
-
-    # Install the library
-    install(TARGETS vnemath
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-        FRAMEWORK DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-    )
 
     # Install public headers from include/
     install(DIRECTORY include/vertexnova/
@@ -457,6 +456,30 @@ if(NOT VNE_MATH_SKIP_INSTALL)
             FILES_MATCHING PATTERN "*.h"
         )
     endif()
+
+    # vnemath's public headers include GLM, so its headers and licence ship with them.
+    if(_VNE_MATH_GLM_ROOT)
+        install(DIRECTORY "${_VNE_MATH_GLM_ROOT}/glm"
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+            FILES_MATCHING PATTERN "*.hpp" PATTERN "*.inl" PATTERN "*.h"
+        )
+        install(FILES "${_VNE_MATH_GLM_ROOT}/copying.txt"
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/glm
+        )
+    endif()
+endif()
+
+if(NOT VNE_MATH_SKIP_INSTALL)
+    _vnemath_apply_ios_install_prefix_if_owned_install()
+
+    # Install the library
+    install(TARGETS vnemath
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        FRAMEWORK DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    )
 
     # Install config.h
     install(FILES ${CMAKE_BINARY_DIR}/config.h
