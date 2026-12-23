@@ -487,7 +487,9 @@ if(NOT VNE_MATH_SKIP_INSTALL)
     )
 
     # Install CMake module
-    install(FILES cmake/FindVneMath.cmake
+    get_target_property(_VNE_MATH_LIBRARY_TYPE vnemath TYPE)
+    configure_file(cmake/FindVneMath.cmake "${CMAKE_CURRENT_BINARY_DIR}/FindVneMath.cmake" @ONLY)
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/FindVneMath.cmake"
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/VneMath
     )
 

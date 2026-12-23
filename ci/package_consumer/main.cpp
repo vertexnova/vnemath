@@ -21,6 +21,10 @@
 #include <cmath>
 #include <iostream>
 
+#ifndef GLM_FORCE_DEPTH_ZERO_TO_ONE
+#error "vne::math must export GLM_FORCE_DEPTH_ZERO_TO_ONE to its consumers"
+#endif
+
 int main() {
     using namespace vne::math;
 

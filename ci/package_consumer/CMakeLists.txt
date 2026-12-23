@@ -18,7 +18,10 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 foreach(_prefix IN LISTS CMAKE_PREFIX_PATH)
-    list(APPEND CMAKE_MODULE_PATH "${_prefix}/lib/cmake/VneMath")
+    # CMAKE_INSTALL_LIBDIR of the install: lib, lib64 or lib/<arch>.
+    foreach(_libdir IN ITEMS lib lib64 "lib/${CMAKE_LIBRARY_ARCHITECTURE}")
+        list(APPEND CMAKE_MODULE_PATH "${_prefix}/${_libdir}/cmake/VneMath")
+    endforeach()
 endforeach()
 find_package(VneMath REQUIRED)
 
